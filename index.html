@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCRATCH 學院 · 積木的覺醒</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Orbitron:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#05050D;
+    --panel:#0E1330;
+    --panel2:#141A3A;
+    --yellow:#FFE81F;
+    --blue:#4C97FF;
+    --purple:#9D6FFF;
+    --orange:#FF8C1A;
+    --pink:#FF66B3;
+    --teal:#3FC7C7;
+    --text-dim:#B9C0E0;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--black);
+    color:#fff;
+    font-family:'Nunito',sans-serif;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{margin:0;}
+  .display{font-family:'Orbitron', sans-serif;}
+
+  /* ============ STARFIELD ============ */
+  #starfield{
+    position:fixed; inset:0;
+    z-index:0;
+    background:radial-gradient(ellipse at 50% 0%, #10143a 0%, #05050D 60%);
+    overflow:hidden;
+  }
+  .star{
+    position:absolute;
+    background:#fff;
+    border-radius:50%;
+    animation:twinkle var(--dur,3s) ease-in-out infinite;
+    animation-delay:var(--delay,0s);
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:.2;}
+    50%{opacity:1;}
+  }
+  .shooting-star{
+    position:absolute;
+    width:2px;height:2px;
+    background:#fff;
+    border-radius:50%;
+    box-shadow:0 0 0 1px rgba(255,255,255,.4);
+    animation:shoot 7s linear infinite;
+  }
+  .shooting-star::before{
+    content:"";
+    position:absolute; top:0; right:0;
+    width:90px; height:1.5px;
+    background:linear-gradient(to left, rgba(255,255,255,.9), transparent);
+    transform:translateY(-.5px);
+  }
+  @keyframes shoot{
+    0%{transform:translate(0,0); opacity:0;}
+    3%{opacity:1;}
+    18%{transform:translate(-420px,260px); opacity:0;}
+    100%{transform:translate(-420px,260px); opacity:0;}
+  }
+
+  section, header, footer{position:relative; z-index:1;}
+  .wrap{max-width:1040px; margin:0 auto; padding:0 24px;}
+
+  /* ============ OPENING CRAWL HERO ============ */
+  .hero{
+    height:100vh;
+    min-height:640px;
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+  }
+
+  .prelude{
+    position:absolute;
+    top:38%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:90%;
+    max-width:640px;
+    text-align:center;
+    font-family:'Oswald', sans-serif;
+    font-weight:500;
+    font-size:clamp(15px,2.4vw,20px);
+    color:var(--blue);
+    letter-spacing:1px;
+    line-height:1.9;
+    opacity:0;
+    animation:prelude-fade 6s ease-in-out forwards;
+  }
+  @keyframes prelude-fade{
+    0%{opacity:0;}
+    12%{opacity:1;}
+    75%{opacity:1;}
+    100%{opacity:0;}
+  }
+
+  .logo{
+    position:absolute;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%) scale(0.2);
+    text-align:center;
+    opacity:0;
+    animation:logo-seq 7s ease-in forwards;
+    animation-delay:6s;
+  }
+  .logo .title{
+    font-family:'Orbitron', sans-serif;
+    font-weight:800;
+    font-size:clamp(32px,8vw,72px);
+    color:var(--yellow);
+    text-shadow:0 0 24px rgba(255,232,31,.55);
+    letter-spacing:4px;
+  }
+  .logo .sub{
+    margin-top:10px;
+    font-family:'Oswald';
+    color:var(--purple);
+    letter-spacing:6px;
+    font-size:clamp(12px,2vw,16px);
+  }
+  @keyframes logo-seq{
+    0%{opacity:0; transform:translate(-50%,-50%) scale(0.2);}
+    18%{opacity:1; transform:translate(-50%,-50%) scale(1);}
+    70%{opacity:1; transform:translate(-50%,-72%) scale(1);}
+    100%{opacity:0; transform:translate(-50%,-260%) scale(0.35);}
+  }
+
+  .crawl-container{
+    position:absolute;
+    inset:0;
+    perspective:340px;
+    perspective-origin:50% 100%;
+    opacity:0;
+    animation:crawl-in 1s ease-in forwards;
+    animation-delay:12.5s;
+  }
+  @keyframes crawl-in{ to{opacity:1;} }
+
+  .crawl{
+    position:absolute;
+    top:100%;
+    left:50%;
+    width:min(700px, 82vw);
+    transform:translateX(-50%) rotateX(62deg);
+    transform-origin:50% 100%;
+    text-align:center;
+    font-family:'Oswald', sans-serif;
+    font-weight:600;
+    color:var(--yellow);
+    animation:scroll-up 46s linear forwards;
+    animation-delay:12.5s;
+  }
+  @keyframes scroll-up{
+    0%{top:100%;}
+    100%{top:-480%;}
+  }
+  .crawl .episode{
+    font-size:clamp(18px,3vw,24px);
+    letter-spacing:3px;
+    margin-bottom:6px;
+  }
+  .crawl .ep-title{
+    font-family:'Orbitron';
+    font-weight:800;
+    font-size:clamp(24px,4.4vw,36px);
+    margin-bottom:34px;
+  }
+  .crawl p{
+    font-size:clamp(16px,2.6vw,22px);
+    line-height:1.85;
+    margin:0 0 30px;
+  }
+
+  .skip-btn{
+    position:fixed;
+    bottom:24px; right:24px;
+    z-index:5;
+    background:rgba(20,26,58,.85);
+    color:var(--yellow);
+    border:2px solid var(--yellow);
+    font-family:'Oswald';
+    font-weight:600;
+    letter-spacing:1px;
+    font-size:13px;
+    padding:10px 18px;
+    border-radius:999px;
+    cursor:pointer;
+    backdrop-filter:blur(4px);
+    text-decoration:none;
+  }
+  .scroll-cue{
+    position:absolute;
+    bottom:18px; left:50%; transform:translateX(-50%);
+    font-size:12px;
+    color:var(--text-dim);
+    letter-spacing:2px;
+    font-family:'Oswald';
+    animation:bob 1.8s ease-in-out infinite;
+    opacity:.7;
+  }
+  @keyframes bob{
+    0%,100%{transform:translate(-50%,0);}
+    50%{transform:translate(-50%,6px);}
+  }
+
+  /* ============ SHARED SECTION STYLES ============ */
+  .eyebrow{
+    display:inline-block;
+    font-family:'Oswald';
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:3px;
+    color:var(--black);
+    background:var(--yellow);
+    padding:6px 16px;
+    border-radius:999px;
+    margin-bottom:18px;
+  }
+  .section-head{text-align:center; max-width:620px; margin:0 auto 46px;}
+  .section-head h2{
+    font-family:'Orbitron';
+    font-weight:800;
+    font-size:clamp(24px,4vw,34px);
+    color:#fff;
+  }
+  .section-head p{
+    color:var(--text-dim);
+    font-weight:600;
+    margin-top:12px;
+    font-size:15px;
+  }
+
+  /* ============ WHY / MISSION CARDS ============ */
+  .why{padding:90px 24px 40px;}
+  .card-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:20px;
+  }
+  .card{
+    background:linear-gradient(160deg, var(--panel), var(--panel2));
+    border-radius:16px;
+    padding:24px 20px;
+    border:1px solid rgba(255,255,255,.08);
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";
+    position:absolute; inset:0 0 auto 0;
+    height:4px;
+    background:var(--accent);
+  }
+  .card .emoji{font-size:32px; display:block; margin-bottom:10px;}
+  .card h3{font-family:'Orbitron'; font-weight:600; font-size:16.5px; color:var(--accent); margin-bottom:8px;}
+  .card p{margin:0; font-size:14px; color:var(--text-dim); line-height:1.6; font-weight:600;}
+  .c1{--accent:var(--blue);}
+  .c2{--accent:var(--purple);}
+  .c3{--accent:var(--orange);}
+  .c4{--accent:var(--teal);}
+
+  /* ============ MISSION LOG / LEARNING PATH ============ */
+  .path{padding:70px 24px;}
+  .levels{max-width:680px; margin:0 auto; position:relative;}
+  .levels::before{
+    content:"";
+    position:absolute; left:29px; top:6px; bottom:6px; width:2px;
+    background:repeating-linear-gradient(to bottom, var(--purple) 0 10px, transparent 10px 22px);
+    opacity:.5;
+  }
+  .level{display:flex; gap:20px; margin-bottom:28px; position:relative;}
+  .level-num{
+    flex:none; width:60px;height:60px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Orbitron'; font-weight:800; font-size:13px;
+    color:#05050D;
+    background:var(--accent);
+    box-shadow:0 0 18px color-mix(in srgb, var(--accent) 60%, transparent);
+    z-index:1;
+    text-align:center;
+    line-height:1.2;
+  }
+  .level:nth-child(1){--accent:var(--blue);}
+  .level:nth-child(2){--accent:var(--yellow);}
+  .level:nth-child(3){--accent:var(--purple);}
+  .level:nth-child(4){--accent:var(--orange);}
+  .level:nth-child(5){--accent:var(--pink);}
+  .level-body{
+    background:var(--panel);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:14px;
+    padding:16px 20px;
+    flex:1;
+  }
+  .level-body .ep-label{
+    font-family:'Oswald'; font-size:11.5px; letter-spacing:2px; color:var(--accent); font-weight:600;
+  }
+  .level-body h3{font-family:'Orbitron'; font-size:16.5px; margin:4px 0 6px; font-weight:600;}
+  .level-body p{margin:0; font-size:13.5px; color:var(--text-dim); font-weight:600; line-height:1.55;}
+
+  /* ============ SIMULATION BAY / PLAYGROUND ============ */
+  .playground{padding:40px 24px 80px;}
+  .stage-wrap{
+    max-width:760px; margin:0 auto;
+    background:var(--panel);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:22px;
+    padding:26px;
+  }
+  .stage{
+    position:relative;
+    height:230px;
+    border-radius:14px;
+    overflow:hidden;
+    background:radial-gradient(ellipse at 50% 100%, #1b2359 0%, #05050D 70%);
+    border:1px dashed rgba(255,232,31,.25);
+  }
+  .stage .mini-star{position:absolute; width:2px;height:2px; background:#fff; border-radius:50%; opacity:.7;}
+  .sprite{
+    position:absolute; bottom:16px; left:50%;
+    width:92px; height:92px;
+    transform:translateX(-50%);
+    transition:left .5s ease, transform .4s ease;
+  }
+  .bubble{
+    position:absolute; top:8px; left:50%;
+    transform:translateX(-40px);
+    background:#fff; color:#05050D;
+    border-radius:12px; padding:6px 12px;
+    font-family:'Oswald'; font-weight:600; font-size:13px;
+    opacity:0; transition:opacity .25s ease; white-space:nowrap;
+  }
+  .bubble.show{opacity:1;}
+  .blocks-row{display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; justify-content:center;}
+  .scratch-btn{
+    font-family:'Oswald'; font-weight:600; font-size:13.5px; letter-spacing:.5px;
+    color:#05050D; border:none; padding:12px 18px; border-radius:8px; cursor:pointer;
+    position:relative; transition:transform .1s;
+  }
+  .scratch-btn::before{
+    content:""; position:absolute; top:-6px; left:14px; width:14px;height:6px;
+    background:inherit; border-radius:5px 5px 0 0;
+  }
+  .scratch-btn:active{transform:translateY(3px);}
+  .sb-move{background:var(--blue); color:#fff;}
+  .sb-turn{background:#3a6fd1; color:#fff;}
+  .sb-say{background:var(--purple); color:#fff;}
+  .sb-sound{background:var(--pink); color:#fff;}
+  .sb-reset{background:var(--orange); color:#05050D;}
+  .hint{text-align:center; font-size:12.5px; color:var(--text-dim); font-weight:600; margin-top:14px;}
+
+  /* ============ FINAL CTA ============ */
+  .final{padding:60px 24px 100px; text-align:center;}
+  .final-card{
+    max-width:640px; margin:0 auto;
+    background:linear-gradient(160deg, var(--panel2), #05050D);
+    border:1px solid rgba(255,232,31,.25);
+    border-radius:24px; padding:48px 30px;
+    box-shadow:0 0 60px rgba(157,111,255,.15);
+  }
+  .final-card h2{font-family:'Orbitron'; font-weight:800; font-size:clamp(22px,4vw,30px);}
+  .final-card p{color:var(--text-dim); font-weight:600; margin-top:12px; font-size:15px;}
+  .cta-row{margin-top:28px; display:flex; gap:14px; justify-content:center; flex-wrap:wrap;}
+  .btn{
+    font-family:'Oswald'; font-weight:600; letter-spacing:1px; font-size:15.5px;
+    padding:14px 28px; border-radius:12px; border:none; cursor:pointer;
+    text-decoration:none; display:inline-block;
+  }
+  .btn-primary{background:var(--yellow); color:#05050D;}
+  .btn-ghost{background:transparent; color:var(--yellow); border:2px solid var(--yellow);}
+
+  footer{text-align:center; padding:26px; font-size:12px; color:#5c6188; font-weight:700; font-family:'Oswald';}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+    .crawl-container, .crawl, .logo, .prelude{opacity:1 !important; top:auto !important; position:relative !important; transform:none !important;}
+    .hero{height:auto; padding:60px 24px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="starfield"></div>
+
+<!-- ================= OPENING CRAWL HERO ================= -->
+<header class="hero">
+  <div class="prelude">
+    很久很久以前，在一間<br>充滿創意的教室裡……
+  </div>
+
+  <div class="logo">
+    <div class="title">SCRATCH</div>
+    <div class="sub">學　院</div>
+  </div>
+
+  <div class="crawl-container">
+    <div class="crawl">
+      <div class="episode">EPISODE I</div>
+      <div class="ep-title">積木的覺醒</div>
+      <p>在一個充滿想像力的年代，每個孩子心中都住著一位小小創作者。</p>
+      <p>他們渴望的不只是使用科技，而是親手創造屬於自己的遊戲、動畫與故事。</p>
+      <p>這時，一套神奇的積木語言誕生了——它叫做 SCRATCH。</p>
+      <p>不需要輸入複雜的指令，只要拖曳、拼接、點擊，就能讓角色動起來、開口說話、譜出音樂。</p>
+      <p>一段由積木組成的冒險，正等待著新的學員加入……</p>
+      <p>現在，輪到你了。你的創作之旅，即將展開。</p>
+    </div>
+  </div>
+
+  <a href="#why" class="skip-btn">跳過序幕 ▶</a>
+  <div class="scroll-cue">向下捲動 · 加入學院</div>
+</header>
+
+<!-- ================= WHY / MISSION ================= -->
+<section class="why" id="why">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">任務簡報</span>
+      <h2>為什麼要加入 SCRATCH 學院</h2>
+      <p>每一塊積木，都是通往創作宇宙的座標。</p>
+    </div>
+    <div class="card-grid">
+      <div class="card c1">
+        <span class="emoji">🧠</span>
+        <h3>邏輯思考力</h3>
+        <p>學會拆解任務、規劃步驟，這是每一位創作者的基礎訓練。</p>
+      </div>
+      <div class="card c2">
+        <span class="emoji">🎨</span>
+        <h3>自由創作</h3>
+        <p>設計角色、配上音效、寫下劇情，把腦中的宇宙變成看得見的作品。</p>
+      </div>
+      <div class="card c3">
+        <span class="emoji">⚡</span>
+        <h3>即時回饋</h3>
+        <p>按下綠旗，角色立刻行動——每一次嘗試都能馬上看到結果。</p>
+      </div>
+      <div class="card c4">
+        <span class="emoji">🛰️</span>
+        <h3>連結全世界</h3>
+        <p>作品能分享到 Scratch 社群，與各地的小小創作者互相交流。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MISSION LOG / LEARNING PATH ================= -->
+<section class="path">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">任務日誌</span>
+      <h2>五段旅程，成為積木指揮官</h2>
+      <p>依序完成每一集任務，逐步累積你的程式功力。</p>
+    </div>
+    <div class="levels">
+      <div class="level">
+        <div class="level-num">EP I</div>
+        <div class="level-body">
+          <span class="ep-label">第一集</span>
+          <h3>認識控制艙</h3>
+          <p>熟悉舞台、角色區與積木櫃，掌握操作介面的每一個角落。</p>
+        </div>
+      </div>
+      <div class="level">
+        <div class="level-num">EP II</div>
+        <div class="level-body">
+          <span class="ep-label">第二集</span>
+          <h3>啟動的訊號</h3>
+          <p>學會用「當綠旗被點擊」等事件積木，點燃程式的第一個火花。</p>
+        </div>
+      </div>
+      <div class="level">
+        <div class="level-num">EP III</div>
+        <div class="level-body">
+          <span class="ep-label">第三集</span>
+          <h3>角色的靈魂</h3>
+          <p>用動作與外觀積木，讓角色移動、換裝、開口說話。</p>
+        </div>
+      </div>
+      <div class="level">
+        <div class="level-num">EP IV</div>
+        <div class="level-body">
+          <span class="ep-label">第四集</span>
+          <h3>迴圈的力量</h3>
+          <p>掌握重複與條件判斷，讓角色學會思考、反覆執行任務。</p>
+        </div>
+      </div>
+      <div class="level">
+        <div class="level-num">EP V</div>
+        <div class="level-body">
+          <span class="ep-label">第五集</span>
+          <h3>你的創作首航</h3>
+          <p>集結所學的一切積木，完成第一個能玩、能分享的作品。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SIMULATION BAY ================= -->
+<section class="playground" id="playground">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">模擬艙</span>
+      <h2>點一點積木，測試你的指令</h2>
+      <p>這就是 Scratch 的感覺：按下積木，角色立刻回應。</p>
+    </div>
+    <div class="stage-wrap">
+      <div class="stage" id="stage">
+        <div class="bubble" id="bubble">哈囉，我是喵喵艦長 🐾</div>
+        <svg class="sprite" id="sprite" viewBox="0 0 200 200">
+          <ellipse cx="100" cy="150" rx="70" ry="40" fill="#FF8C1A"/>
+          <circle cx="100" cy="95" r="58" fill="#FFA940"/>
+          <polygon points="55,60 40,10 85,50" fill="#FFA940"/>
+          <polygon points="145,60 160,10 115,50" fill="#FFA940"/>
+          <polygon points="58,55 50,25 78,50" fill="#FF6B35"/>
+          <polygon points="142,55 150,25 122,50" fill="#FF6B35"/>
+          <circle cx="78" cy="92" r="10" fill="#2D2A4A"/>
+          <circle cx="122" cy="92" r="10" fill="#2D2A4A"/>
+          <circle cx="81" cy="89" r="3" fill="#fff"/>
+          <circle cx="125" cy="89" r="3" fill="#fff"/>
+          <ellipse cx="100" cy="112" rx="7" ry="5" fill="#2D2A4A"/>
+          <path d="M85,120 Q100,132 115,120" stroke="#2D2A4A" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="blocks-row">
+        <button class="scratch-btn sb-move" onclick="moveSprite(60)">👉 移動 60 步</button>
+        <button class="scratch-btn sb-move" onclick="moveSprite(-60)">👈 移動 -60 步</button>
+        <button class="scratch-btn sb-turn" onclick="turnSprite()">🔄 旋轉 15 度</button>
+        <button class="scratch-btn sb-say" onclick="saySomething()">💬 說「任務進行中！」</button>
+        <button class="scratch-btn sb-sound" onclick="playMeow()">🔊 播放 喵～</button>
+        <button class="scratch-btn sb-reset" onclick="resetSprite()">↺ 重來一次</button>
+      </div>
+      <p class="hint">在真正的 Scratch 裡，這些按鈕就是可以拖拉、拼接的積木喔！</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="final">
+  <div class="wrap">
+    <div class="final-card">
+      <h2>你的創作之旅，正等待啟航</h2>
+      <p>打開 Scratch 官網，註冊一個免費帳號，就能馬上開始拼積木！</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://scratch.mit.edu" target="_blank" rel="noopener">🚀 前往 Scratch 官網</a>
+        <a class="btn btn-ghost" href="#why">↑ 回到任務簡報</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>SCRATCH 學院 · 一個給小朋友的學習示範頁面 🐱✨</footer>
+
+<script>
+  // generate starfield
+  (function(){
+    const field = document.getElementById('starfield');
+    const count = 140;
+    for(let i=0;i<count;i++){
+      const s = document.createElement('div');
+      s.className='star';
+      const size = Math.random()*2 + 1;
+      s.style.width = size+'px';
+      s.style.height = size+'px';
+      s.style.top = Math.random()*100+'%';
+      s.style.left = Math.random()*100+'%';
+      s.style.setProperty('--dur', (Math.random()*3+2)+'s');
+      s.style.setProperty('--delay', (Math.random()*4)+'s');
+      field.appendChild(s);
+    }
+    for(let i=0;i<3;i++){
+      const sh = document.createElement('div');
+      sh.className='shooting-star';
+      sh.style.top = (Math.random()*40+5)+'%';
+      sh.style.left = (60+Math.random()*30)+'%';
+      sh.style.animationDelay = (i*4.5+Math.random()*3)+'s';
+      field.appendChild(sh);
+    }
+    // mini stars inside stage
+    const stage = document.getElementById('stage');
+    for(let i=0;i<18;i++){
+      const s = document.createElement('div');
+      s.className='mini-star';
+      s.style.top = Math.random()*80+'%';
+      s.style.left = Math.random()*100+'%';
+      stage.appendChild(s);
+    }
+  })();
+
+  // playground interactivity
+  let posX = 0;
+  let rotation = 0;
+  const sprite = document.getElementById('sprite');
+  const bubble = document.getElementById('bubble');
+  const stageEl = document.getElementById('stage');
+
+  function clampX(x){
+    const max = (stageEl.clientWidth/2) - 60;
+    return Math.max(-max, Math.min(max, x));
+  }
+  function moveSprite(step){
+    posX = clampX(posX + step);
+    sprite.style.left = `calc(50% + ${posX}px)`;
+    sprite.style.transform = `translateX(-50%) rotate(${rotation}deg)`;
+  }
+  function turnSprite(){
+    rotation += 15;
+    sprite.style.transform = `translateX(-50%) rotate(${rotation}deg)`;
+  }
+  function saySomething(){
+    bubble.textContent = "任務進行中！🛠️";
+    bubble.style.left = `calc(50% + ${posX - 20}px)`;
+    bubble.classList.add('show');
+    clearTimeout(window._t);
+    window._t = setTimeout(()=>bubble.classList.remove('show'), 1800);
+  }
+  function playMeow(){
+    bubble.textContent = "喵～ 🐾";
+    bubble.style.left = `calc(50% + ${posX - 10}px)`;
+    bubble.classList.add('show');
+    sprite.animate(
+      [{transform:`translateX(-50%) rotate(${rotation}deg) scale(1)`},
+       {transform:`translateX(-50%) rotate(${rotation}deg) scale(1.12)`},
+       {transform:`translateX(-50%) rotate(${rotation}deg) scale(1)`}],
+      {duration:300}
+    );
+    clearTimeout(window._t);
+    window._t = setTimeout(()=>bubble.classList.remove('show'), 1200);
+  }
+  function resetSprite(){
+    posX = 0; rotation = 0;
+    sprite.style.left = '50%';
+    sprite.style.transform = 'translateX(-50%) rotate(0deg)';
+    bubble.classList.remove('show');
+  }
+</script>
+
+</body>
+</html>
