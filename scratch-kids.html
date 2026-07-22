@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>喵咪程式冒險 · 跟著貓咪學 Scratch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF7E6;
+    --paper:#FFFDF7;
+    --ink:#2D2A4A;
+    --motion:#4C97FF;   /* Scratch 動作類色 */
+    --looks:#9966FF;    /* 外觀 */
+    --sound:#FF66B3;    /* 音效 */
+    --events:#FFC91F;   /* 事件 */
+    --control:#FF8C1A;  /* 控制 */
+    --sensing:#3FC7C7;  /* 偵測 */
+    --shadow: 6px 6px 0 rgba(45,42,74,0.18);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Nunito',sans-serif;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{
+    font-family:'Baloo 2',cursive;
+    margin:0;
+  }
+
+  /* subtle dot grid background like scratch's stage grid */
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background-image:radial-gradient(circle, rgba(45,42,74,0.06) 1.5px, transparent 1.5px);
+    background-size:26px 26px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  section{position:relative;z-index:1;}
+
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:64px 24px 90px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero .wrap{position:relative;}
+
+  .floating-block{
+    position:absolute;
+    font-family:'Baloo 2';
+    font-weight:700;
+    color:#fff;
+    padding:10px 20px;
+    border-radius:10px;
+    font-size:15px;
+    box-shadow:var(--shadow);
+    animation:float 6s ease-in-out infinite;
+    user-select:none;
+    white-space:nowrap;
+  }
+  .floating-block::after{
+    content:"";
+    position:absolute;
+    left:16px; top:-8px;
+    width:16px;height:8px;
+    background:inherit;
+    border-radius:6px 6px 0 0;
+  }
+  .fb1{background:var(--motion); top:6%; left:2%; animation-delay:0s; transform:rotate(-6deg);}
+  .fb2{background:var(--events); top:64%; left:0%; animation-delay:1.2s; transform:rotate(4deg);}
+  .fb3{background:var(--looks); top:12%; right:2%; animation-delay:.6s; transform:rotate(5deg);}
+  .fb4{background:var(--control); top:68%; right:1%; animation-delay:1.8s; transform:rotate(-4deg);}
+
+  @keyframes float{
+    0%,100%{transform:translateY(0) rotate(var(--r,0deg));}
+    50%{transform:translateY(-16px) rotate(var(--r,0deg));}
+  }
+
+  .eyebrow{
+    display:inline-block;
+    background:var(--ink);
+    color:#fff;
+    font-family:'Baloo 2';
+    font-weight:600;
+    font-size:14px;
+    padding:6px 16px;
+    border-radius:999px;
+    margin-bottom:22px;
+    letter-spacing:.5px;
+  }
+
+  .hero h1{
+    font-size:clamp(34px, 6vw, 64px);
+    line-height:1.15;
+    font-weight:800;
+    color:var(--ink);
+  }
+  .hero h1 span{color:var(--motion);}
+  .hero h1 .accent2{color:var(--sound);}
+
+  .hero p.sub{
+    max-width:520px;
+    margin:20px auto 0;
+    font-size:18px;
+    line-height:1.6;
+    color:#5b5580;
+    font-weight:600;
+  }
+
+  .cat-stage{
+    margin:40px auto 0;
+    width:210px;height:210px;
+    position:relative;
+  }
+  .cat{
+    width:100%;height:100%;
+    animation:catbounce 2.6s ease-in-out infinite;
+  }
+  @keyframes catbounce{
+    0%,100%{transform:translateY(0) rotate(0deg);}
+    25%{transform:translateY(-6px) rotate(-2deg);}
+    75%{transform:translateY(-6px) rotate(2deg);}
+  }
+
+  .cta-row{
+    margin-top:38px;
+    display:flex;
+    gap:16px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:'Baloo 2';
+    font-weight:700;
+    font-size:18px;
+    padding:14px 30px;
+    border-radius:14px;
+    border:none;
+    cursor:pointer;
+    color:#fff;
+    box-shadow:var(--shadow);
+    transition:transform .15s ease, box-shadow .15s ease;
+    text-decoration:none;
+    display:inline-block;
+  }
+  .btn:hover{transform:translate(-2px,-2px); box-shadow:8px 8px 0 rgba(45,42,74,0.18);}
+  .btn:active{transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(45,42,74,0.18);}
+  .btn-primary{background:var(--events); color:var(--ink);}
+  .btn-ghost{background:#fff; color:var(--ink); border:3px solid var(--ink);}
+
+  /* ---------- WHY SECTION (block cards) ---------- */
+  .why{padding:40px 24px 30px;}
+  .section-head{text-align:center; margin-bottom:44px;}
+  .section-head .eyebrow{background:var(--looks);}
+  .section-head h2{font-size:clamp(26px,4vw,38px); font-weight:700;}
+  .section-head p{color:#5b5580; font-weight:600; margin-top:10px;}
+
+  .card-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:20px;
+  }
+  .card{
+    background:var(--paper);
+    border-radius:18px;
+    padding:24px 20px 22px;
+    box-shadow:var(--shadow);
+    border:3px solid var(--ink);
+    position:relative;
+  }
+  .card .knob{
+    position:absolute; top:-11px; left:24px;
+    width:34px;height:14px;
+    border-radius:8px 8px 0 0;
+    border:3px solid var(--ink);
+    border-bottom:none;
+  }
+  .card h3{font-size:19px; margin-bottom:8px;}
+  .card p{margin:0; font-size:14.5px; color:#5b5580; font-weight:600; line-height:1.5;}
+  .card .emoji{font-size:34px; margin-bottom:10px; display:block;}
+
+  .c1 .knob{background:var(--motion);} .c1 h3{color:var(--motion);}
+  .c2 .knob{background:var(--sound);} .c2 h3{color:var(--sound);}
+  .c3 .knob{background:var(--control);} .c3 h3{color:var(--control);}
+  .c4 .knob{background:var(--sensing);} .c4 h3{color:#2a9d9d;}
+
+  /* ---------- LEARNING PATH (levels) ---------- */
+  .path{padding:60px 24px;}
+  .levels{
+    position:relative;
+    max-width:680px;
+    margin:0 auto;
+  }
+  .levels::before{
+    content:"";
+    position:absolute;
+    left:29px; top:10px; bottom:10px;
+    width:6px;
+    background:repeating-linear-gradient(to bottom, var(--ink) 0 10px, transparent 10px 20px);
+    border-radius:3px;
+    opacity:.25;
+  }
+  .level{
+    display:flex;
+    gap:20px;
+    align-items:flex-start;
+    margin-bottom:30px;
+    position:relative;
+  }
+  .level-num{
+    flex:none;
+    width:60px;height:60px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Baloo 2'; font-weight:800; font-size:24px;
+    color:#fff;
+    border:4px solid var(--paper);
+    box-shadow:var(--shadow);
+    z-index:1;
+  }
+  .level:nth-child(1) .level-num{background:var(--motion);}
+  .level:nth-child(2) .level-num{background:var(--events);}
+  .level:nth-child(3) .level-num{background:var(--looks);}
+  .level:nth-child(4) .level-num{background:var(--control);}
+  .level:nth-child(5) .level-num{background:var(--sound);}
+
+  .level-body{
+    background:var(--paper);
+    border:3px solid var(--ink);
+    border-radius:16px;
+    padding:16px 20px;
+    box-shadow:var(--shadow);
+    flex:1;
+  }
+  .level-body h3{font-size:18px; margin-bottom:4px;}
+  .level-body p{margin:0; font-size:14.5px; color:#5b5580; font-weight:600;}
+
+  /* ---------- PLAYGROUND (interactive) ---------- */
+  .playground{padding:30px 24px 70px;}
+  .stage-wrap{
+    background:var(--paper);
+    border:3px solid var(--ink);
+    border-radius:22px;
+    box-shadow:var(--shadow);
+    padding:26px;
+    max-width:760px;
+    margin:0 auto;
+  }
+  .stage{
+    background:linear-gradient(180deg,#EAF6FF, #DFF3F0);
+    border-radius:14px;
+    height:230px;
+    position:relative;
+    overflow:hidden;
+    border:3px dashed rgba(45,42,74,0.25);
+  }
+  .sprite{
+    position:absolute;
+    bottom:18px;
+    left:50%;
+    width:90px;height:90px;
+    transform:translateX(-50%);
+    transition:left 0.5s ease, transform .4s ease;
+  }
+  .bubble{
+    position:absolute;
+    top:6px; left:50%;
+    transform:translateX(-40px);
+    background:#fff;
+    border:3px solid var(--ink);
+    border-radius:12px;
+    padding:6px 12px;
+    font-family:'Baloo 2';
+    font-weight:600;
+    font-size:14px;
+    opacity:0;
+    transition:opacity .25s ease;
+    white-space:nowrap;
+  }
+  .bubble.show{opacity:1;}
+
+  .blocks-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-top:20px;
+    justify-content:center;
+  }
+  .scratch-btn{
+    font-family:'Baloo 2';
+    font-weight:700;
+    font-size:14.5px;
+    color:#fff;
+    border:none;
+    padding:12px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    position:relative;
+    box-shadow:0 3px 0 rgba(0,0,0,0.2);
+    transition:transform .1s;
+  }
+  .scratch-btn::before{
+    content:"";
+    position:absolute; top:-6px; left:14px;
+    width:14px;height:6px;
+    background:inherit;
+    border-radius:5px 5px 0 0;
+  }
+  .scratch-btn:active{transform:translateY(3px); box-shadow:none;}
+  .sb-move{background:var(--motion);}
+  .sb-turn{background:var(--motion); filter:brightness(0.92);}
+  .sb-say{background:var(--looks);}
+  .sb-sound{background:var(--sound);}
+  .sb-reset{background:var(--control);}
+
+  .hint{
+    text-align:center;
+    font-size:13.5px;
+    color:#5b5580;
+    font-weight:700;
+    margin-top:14px;
+  }
+
+  /* ---------- FINAL CTA ---------- */
+  .final{
+    padding:60px 24px 80px;
+    text-align:center;
+  }
+  .final-card{
+    max-width:640px;
+    margin:0 auto;
+    background:var(--ink);
+    color:#fff;
+    border-radius:24px;
+    padding:44px 30px;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  .final-card h2{font-size:clamp(24px,4vw,32px); font-weight:700;}
+  .final-card p{color:#cfcbe8; font-weight:600; margin-top:10px; font-size:15.5px;}
+  .final-card .cta-row{margin-top:26px;}
+
+  footer{
+    text-align:center;
+    padding:26px;
+    font-size:13px;
+    color:#8a84ab;
+    font-weight:700;
+  }
+
+  @media (max-width:640px){
+    .floating-block{display:none;}
+    .level{gap:14px;}
+    .level-num{width:48px;height:48px;font-size:18px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="floating-block fb1">移動 10 步</div>
+  <div class="floating-block fb2">當綠旗被點擊</div>
+  <div class="floating-block fb3">說「哈囉！」</div>
+  <div class="floating-block fb4">重複 10 次</div>
+
+  <div class="wrap">
+    <span class="eyebrow">🐾 給 7～12 歲小小工程師</span>
+    <h1>跟著貓咪，<br>用積木蓋出你的<span> Scratch </span><span class="accent2">遊戲！</span></h1>
+    <p class="sub">不用打一行程式碼，用拖拉積木的方式，就能做出會動、會說話、會玩的作品。</p>
+
+    <div class="cat-stage">
+      <svg class="cat" viewBox="0 0 200 200">
+        <ellipse cx="100" cy="150" rx="70" ry="40" fill="#FF8C1A"/>
+        <circle cx="100" cy="95" r="58" fill="#FFA940"/>
+        <polygon points="55,60 40,10 85,50" fill="#FFA940"/>
+        <polygon points="145,60 160,10 115,50" fill="#FFA940"/>
+        <polygon points="58,55 50,25 78,50" fill="#FF6B35"/>
+        <polygon points="142,55 150,25 122,50" fill="#FF6B35"/>
+        <circle cx="78" cy="92" r="10" fill="#2D2A4A"/>
+        <circle cx="122" cy="92" r="10" fill="#2D2A4A"/>
+        <circle cx="81" cy="89" r="3" fill="#fff"/>
+        <circle cx="125" cy="89" r="3" fill="#fff"/>
+        <ellipse cx="100" cy="112" rx="7" ry="5" fill="#2D2A4A"/>
+        <path d="M85,120 Q100,132 115,120" stroke="#2D2A4A" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <line x1="40" y1="108" x2="8" y2="102" stroke="#2D2A4A" stroke-width="3" stroke-linecap="round"/>
+        <line x1="40" y1="116" x2="6" y2="118" stroke="#2D2A4A" stroke-width="3" stroke-linecap="round"/>
+        <line x1="160" y1="108" x2="192" y2="102" stroke="#2D2A4A" stroke-width="3" stroke-linecap="round"/>
+        <line x1="160" y1="116" x2="194" y2="118" stroke="#2D2A4A" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#playground">🧩 先玩玩看積木</a>
+      <a class="btn btn-ghost" href="https://scratch.mit.edu" target="_blank" rel="noopener">前往 Scratch 官網 →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHY ================= -->
+<section class="why">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">為什麼是 Scratch？</span>
+      <h2>學 Scratch，你會得到這些超能力</h2>
+      <p>每一塊積木都藏著一種程式概念，拼起來就是你的作品。</p>
+    </div>
+    <div class="card-grid">
+      <div class="card c1"><div class="knob"></div>
+        <span class="emoji">🧠</span>
+        <h3>邏輯思考力</h3>
+        <p>學會拆解問題、一步一步安排順序，這是所有工程師的基本功。</p>
+      </div>
+      <div class="card c2"><div class="knob"></div>
+        <span class="emoji">🎨</span>
+        <h3>自由創作</h3>
+        <p>畫角色、配音效、寫故事，把腦中的點子變成看得到的作品。</p>
+      </div>
+      <div class="card c3"><div class="knob"></div>
+        <span class="emoji">🔁</span>
+        <h3>馬上看到結果</h3>
+        <p>拖一塊積木、按下綠旗，角色立刻動起來，成就感超級快。</p>
+      </div>
+      <div class="card c4"><div class="knob"></div>
+        <span class="emoji">🌍</span>
+        <h3>全世界的小創客</h3>
+        <p>作品可以分享到 Scratch 社群，和其他小朋友互相觀摩、合作。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LEARNING PATH ================= -->
+<section class="path">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow" style="background:var(--control);">冒險地圖</span>
+      <h2>五個關卡，成為積木小達人</h2>
+      <p>照著順序闖關，一步步累積你的程式功力。</p>
+    </div>
+
+    <div class="levels">
+      <div class="level">
+        <div class="level-num">1</div>
+        <div class="level-body">
+          <h3>🖥️ 認識工作台</h3>
+          <p>認識舞台、角色區和積木櫃，知道每一區在做什麼事。</p>
+        </div>
+      </div>
+      <div class="level">
+        <div class="level-num">2</div>
+        <div class="level-body">
+          <h3>🚩 事件積木：故事的開關</h3>
+          <p>學會用「當綠旗被點擊」「當角色被點擊」啟動你的程式。</p>
+        </div>
+      </div>
+      <div class="level">
+        <div class="level-num">3</div>
+        <div class="level-body">
+          <h3>🐾 動作與外觀：讓角色活起來</h3>
+          <p>移動、旋轉、換裝、說話泡泡，讓角色有自己的個性。</p>
+        </div>
+      </div>
+      <div class="level">
+        <div class="level-num">4</div>
+        <div class="level-body">
+          <h3>🔁 迴圈與判斷：程式的魔法</h3>
+          <p>用重複、如果⋯那麼，讓角色學會思考和反覆動作。</p>
+        </div>
+      </div>
+      <div class="level">
+        <div class="level-num">5</div>
+        <div class="level-body">
+          <h3>🎮 做出你的第一個小遊戲</h3>
+          <p>組合所學的積木，完成一個能玩、能分享的作品！</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PLAYGROUND ================= -->
+<section class="playground" id="playground">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow" style="background:var(--motion);">動手試試看</span>
+      <h2>點一點積木，看貓咪有什麼反應</h2>
+      <p>這就是 Scratch 的感覺：按下積木，角色馬上有反應！</p>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="stage">
+        <div class="bubble" id="bubble">哈囉！我是喵喵 👋</div>
+        <svg class="sprite" id="sprite" viewBox="0 0 200 200">
+          <ellipse cx="100" cy="150" rx="70" ry="40" fill="#FF8C1A"/>
+          <circle cx="100" cy="95" r="58" fill="#FFA940"/>
+          <polygon points="55,60 40,10 85,50" fill="#FFA940"/>
+          <polygon points="145,60 160,10 115,50" fill="#FFA940"/>
+          <polygon points="58,55 50,25 78,50" fill="#FF6B35"/>
+          <polygon points="142,55 150,25 122,50" fill="#FF6B35"/>
+          <circle cx="78" cy="92" r="10" fill="#2D2A4A"/>
+          <circle cx="122" cy="92" r="10" fill="#2D2A4A"/>
+          <circle cx="81" cy="89" r="3" fill="#fff"/>
+          <circle cx="125" cy="89" r="3" fill="#fff"/>
+          <ellipse cx="100" cy="112" rx="7" ry="5" fill="#2D2A4A"/>
+          <path d="M85,120 Q100,132 115,120" stroke="#2D2A4A" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="blocks-row">
+        <button class="scratch-btn sb-move" onclick="moveSprite(60)">👉 移動 60 步</button>
+        <button class="scratch-btn sb-move" onclick="moveSprite(-60)">👈 移動 -60 步</button>
+        <button class="scratch-btn sb-turn" onclick="turnSprite()">🔄 旋轉 15 度</button>
+        <button class="scratch-btn sb-say" onclick="saySomething()">💬 說「我在寫程式！」</button>
+        <button class="scratch-btn sb-sound" onclick="playMeow()">🔊 播放 喵～</button>
+        <button class="scratch-btn sb-reset" onclick="resetSprite()">↺ 重來一次</button>
+      </div>
+      <p class="hint">在真正的 Scratch 裡，這些按鈕就是可以拖拉、拼接的積木喔！</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="final">
+  <div class="wrap">
+    <div class="final-card">
+      <h2>準備好開始你的第一個作品了嗎？</h2>
+      <p>打開 Scratch 官網，註冊一個免費帳號，就能馬上開始拼積木！</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://scratch.mit.edu" target="_blank" rel="noopener">🚀 前往 Scratch 官網</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>用積木堆出想像力 · 這是一個給小朋友的學習示範頁面 🐱</footer>
+
+<script>
+  let posX = 0;
+  let rotation = 0;
+  const sprite = document.getElementById('sprite');
+  const bubble = document.getElementById('bubble');
+  const stage = document.querySelector('.stage');
+
+  function clampX(x){
+    const max = (stage.clientWidth/2) - 60;
+    return Math.max(-max, Math.min(max, x));
+  }
+
+  function moveSprite(step){
+    posX = clampX(posX + step);
+    sprite.style.left = `calc(50% + ${posX}px)`;
+    sprite.style.transform = `translateX(-50%) rotate(${rotation}deg)`;
+  }
+
+  function turnSprite(){
+    rotation += 15;
+    sprite.style.transform = `translateX(-50%) rotate(${rotation}deg)`;
+  }
+
+  function saySomething(){
+    bubble.textContent = "我在寫程式！ 💻✨";
+    bubble.style.left = `calc(50% + ${posX - 20}px)`;
+    bubble.classList.add('show');
+    clearTimeout(window._sayTimer);
+    window._sayTimer = setTimeout(()=>bubble.classList.remove('show'), 1800);
+  }
+
+  function playMeow(){
+    bubble.textContent = "喵～ 🐾";
+    bubble.style.left = `calc(50% + ${posX - 10}px)`;
+    bubble.classList.add('show');
+    sprite.animate(
+      [{transform:`translateX(-50%) rotate(${rotation}deg) scale(1)`},
+       {transform:`translateX(-50%) rotate(${rotation}deg) scale(1.12)`},
+       {transform:`translateX(-50%) rotate(${rotation}deg) scale(1)`}],
+      {duration:300}
+    );
+    clearTimeout(window._sayTimer);
+    window._sayTimer = setTimeout(()=>bubble.classList.remove('show'), 1200);
+  }
+
+  function resetSprite(){
+    posX = 0; rotation = 0;
+    sprite.style.left = '50%';
+    sprite.style.transform = 'translateX(-50%) rotate(0deg)';
+    bubble.classList.remove('show');
+  }
+</script>
+
+</body>
+</html>
